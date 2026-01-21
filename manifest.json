@@ -1,0 +1,44 @@
+{
+  "name": "HabitFlow - Built by Imran Afzal",
+  "short_name": "HabitFlow",
+  "description": "Transform your life, one habit at a time. Track habits, build streaks, unlock achievements, and stay motivated with the ultimate habit tracking PWA.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#6366f1",
+  "background_color": "#ffffff",
+  "categories": ["productivity", "lifestyle", "health"],
+  "icons": [
+    {
+      "src": "/images/Productivity.jpg",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/images/Productivity.jpg",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add Habit",
+      "short_name": "Add",
+      "description": "Quickly add a new habit",
+      "url": "/?action=add",
+      "icons": [{ "src": "/images/Productivity.jpg", "sizes": "192x192" }]
+    }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

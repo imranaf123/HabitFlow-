@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="description" content="Transform your life, one habit at a time">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HabitFlow">
+    
+    <title>HabitFlow - Built by Imran Afzal</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Install Banner -->
+    <div id="install-banner" class="install-banner hidden">
+        <div class="install-content">
+            <img src="icon.png" alt="HabitFlow" class="install-icon">
+            <div class="install-text">
+                <h3>Install HabitFlow</h3>
+                <p>Get the full app experience</p>
+            </div>
+            <button id="install-btn" class="btn-primary">Install</button>
+            <button id="install-close" class="btn-icon">✕</button>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" class="app-container">
+        
+        <!-- HOME SCREEN -->
+        <div id="home-screen" class="screen active">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-content">
+                    <div class="header-left">
+                        <h1 class="app-title">HabitFlow</h1>
+                        <p class="header-date" id="current-date">Loading...</p>
+                    </div>
+                    <button class="btn-icon theme-toggle" id="theme-btn">🎨</button>
+                </div>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-habits">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completion-rate">0%</div>
+                    <div class="stat-label">Done</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="current-streak">🔥0</div>
+                    <div class="stat-label">Streak</div>
+                </div>
+            </div>
+
+            <!-- Motivational Quote -->
+            <div class="motivation-card" id="motivation">
+                <p class="motivation-text">Rise and grind! 💪</p>
+            </div>
+
+            <!-- Habits List -->
+            <div class="section">
+                <h2 class="section-title">TODAY'S HABITS</h2>
+                <div id="habits-list" class="habits-list">
+                    <!-- Habits will be rendered here -->
+                </div>
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-icon">📝</div>
+                    <h3>No habits yet</h3>
+                    <p>Tap the + button to create your first habit</p>
+                </div>
+            </div>
+
+            <!-- FAB Button -->
+            <button class="fab" id="add-habit-btn">
+                <span class="fab-icon">+</span>
+            </button>
+        </div>
+
+        <!-- STATS SCREEN -->
+        <div id="stats-screen" class="screen">
+            <header class="header">
+                <h1 class="screen-title">Analytics</h1>
+                <button class="btn-icon" id="export-btn">📥</button>
+            </header>
+
+            <!-- Heatmap -->
+            <div class="section">
+                <h2 class="section-title">Activity Heatmap</h2>
+                <div id="heatmap" class="heatmap">
+                    <!-- Heatmap will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Chart Tabs -->
+            <div class="section">
+                <div class="tabs">
+                    <button class="tab active" data-tab="trends">Trends</button>
+                    <button class="tab" data-tab="weekday">Weekday</button>
+                    <button class="tab" data-tab="insights">Insights</button>
+                </div>
+                
+                <div class="tab-content active" data-content="trends">
+                    <canvas id="trends-chart"></canvas>
+                </div>
+                
+                <div class="tab-content" data-content="weekday">
+                    <canvas id="weekday-chart"></canvas>
+                </div>
+                
+                <div class="tab-content" data-content="insights">
+                    <div id="insights-list" class="insights-list">
+                        <!-- Insights will be rendered here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Habits -->
+            <div class="section">
+                <h2 class="section-title">Top Performing Habits</h2>
+                <div id="top-habits" class="top-habits-list">
+                    <!-- Top habits will be rendered here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- REWARDS SCREEN -->
+        <div id="rewards-screen" class="screen">
+            <header class="header">
+                <h1 class="screen-title">Rewards</h1>
+            </header>
+
+            <!-- Level Progress -->
+            <div class="level-card">
+                <div class="level-header">
+                    <div class="level-badge" id="level-badge">🥉</div>
+                    <div class="level-info">
+                        <h3 class="level-name" id="level-name">Bronze</h3>
+                        <p class="level-points" id="level-points">0 / 500 points</p>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="level-progress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Daily Challenge -->
+            <div class="challenge-card">
+                <div class="challenge-icon">🎯</div>
+                <div class="challenge-content">
+                    <h3>Daily Challenge</h3>
+                    <p id="daily-challenge">Complete all habits before 8 PM</p>
+                </div>
+                <div class="challenge-reward">+50 pts</div>
+            </div>
+
+            <!-- Achievements Grid -->
+            <div class="section">
+                <h2 class="section-title">Achievements</h2>
+                <div id="achievements-grid" class="achievements-grid">
+                    <!-- Achievement badges will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Streak Freeze -->
+            <div class="section">
+                <h2 class="section-title">Power-Ups</h2>
+                <div class="powerup-card">
+                    <div class="powerup-icon">🛡️</div>
+                    <div class="powerup-info">
+                        <h3>Streak Freeze</h3>
+                        <p>Protect your streak for one missed day</p>
+                    </div>
+                    <div class="powerup-count" id="freeze-count">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS SCREEN -->
+        <div id="settings-screen" class="screen">
+            <header class="header">
+                <h1 class="screen-title">Settings</h1>
+            </header>
+
+            <!-- Theme Selector -->
+            <div class="section">
+                <h2 class="section-title">Theme</h2>
+                <div class="theme-grid" id="theme-grid">
+                    <button class="theme-swatch active" data-theme="ocean" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%)">
+                        <span class="theme-check">✓</span>
+                    </button>
+                    <button class="theme-swatch" data-theme="forest" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"></button>
+                    <button class="theme-swatch" data-theme="sunset" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%)"></button>
+                    <button class="theme-swatch" data-theme="midnight" style="background: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%)"></button>
+                    <button class="theme-swatch" data-theme="sakura" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)"></button>
+                    <button class="theme-swatch" data-theme="cyber" style="background: linear-gradient(135deg, #13547a 0%, #80d0c7 100%)"></button>
+                    <button class="theme-swatch" data-theme="arctic" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)"></button>
+                    <button class="theme-swatch" data-theme="amoled" style="background: #000000"></button>
+                </div>
+            </div>
+
+            <!-- Notifications -->
+            <div class="section">
+                <h2 class="section-title">Notifications</h2>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h3>Enable Notifications</h3>
+                        <p>Get reminders for your habits</p>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="notifications-toggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h3>Quiet Hours</h3>
+                        <p>No notifications during sleep</p>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="quiet-hours-toggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Data Management -->
+            <div class="section">
+                <h2 class="section-title">Data</h2>
+                <button class="setting-btn" id="export-json-btn">
+                    <span class="setting-btn-icon">📄</span>
+                    <span class="setting-btn-text">Export JSON</span>
+                </button>
+                <button class="setting-btn" id="export-csv-btn">
+                    <span class="setting-btn-icon">📊</span>
+                    <span class="setting-btn-text">Export CSV</span>
+                </button>
+                <button class="setting-btn" id="import-btn">
+                    <span class="setting-btn-icon">📥</span>
+                    <span class="setting-btn-text">Import Data</span>
+                </button>
+                <button class="setting-btn danger" id="clear-data-btn">
+                    <span class="setting-btn-icon">🗑️</span>
+                    <span class="setting-btn-text">Clear All Data</span>
+                </button>
+            </div>
+
+            <!-- About -->
+            <div class="section">
+                <h2 class="section-title">About</h2>
+                <button class="setting-btn" id="about-btn">
+                    <span class="setting-btn-icon">ℹ️</span>
+                    <span class="setting-btn-text">About HabitFlow</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-screen="home">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </button>
+            <button class="nav-item" data-screen="stats">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Stats</span>
+            </button>
+            <button class="nav-item" data-screen="rewards">
+                <span class="nav-icon">🏆</span>
+                <span class="nav-label">Rewards</span>
+            </button>
+            <button class="nav-item" data-screen="settings">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Settings</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modal: Add/Edit Habit -->
+    <div id="habit-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Add Habit</h2>
+                <button class="btn-icon modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Habit Name</label>
+                    <input type="text" id="habit-name" class="form-input" placeholder="e.g., Exercise" maxlength="50">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="habit-category" class="form-select">
+                        <option value="exercise">💪 Exercise</option>
+                        <option value="mindfulness">🧘 Mindfulness</option>
+                        <option value="productivity">📚 Productivity</option>
+                        <option value="health">🥗 Health</option>
+                        <option value="learning">🎓 Learning</option>
+                        <option value="custom">✨ Custom</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Icon</label>
+                    <div class="icon-picker" id="icon-picker">
+                        <button class="icon-option active" data-icon="💪">💪</button>
+                        <button class="icon-option" data-icon="🧘">🧘</button>
+                        <button class="icon-option" data-icon="📚">📚</button>
+                        <button class="icon-option" data-icon="🥗">🥗</button>
+                        <button class="icon-option" data-icon="🎓">🎓</button>
+                        <button class="icon-option" data-icon="💧">💧</button>
+                        <button class="icon-option" data-icon="🏃">🏃</button>
+                        <button class="icon-option" data-icon="🎨">🎨</button>
+                        <button class="icon-option" data-icon="✍️">✍️</button>
+                        <button class="icon-option" data-icon="🎵">🎵</button>
+                        <button class="icon-option" data-icon="🌱">🌱</button>
+                        <button class="icon-option" data-icon="⭐">⭐</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Color</label>
+                    <div class="color-picker" id="color-picker">
+                        <button class="color-option active" data-color="#6366f1" style="background: #6366f1"></button>
+                        <button class="color-option" data-color="#8b5cf6" style="background: #8b5cf6"></button>
+                        <button class="color-option" data-color="#10b981" style="background: #10b981"></button>
+                        <button class="color-option" data-color="#f59e0b" style="background: #f59e0b"></button>
+                        <button class="color-option" data-color="#ef4444" style="background: #ef4444"></button>
+                        <button class="color-option" data-color="#ec4899" style="background: #ec4899"></button>
+                        <button class="color-option" data-color="#06b6d4" style="background: #06b6d4"></button>
+                        <button class="color-option" data-color="#84cc16" style="background: #84cc16"></button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Difficulty</label>
+                    <select id="habit-difficulty" class="form-select">
+                        <option value="easy">Easy (10 pts)</option>
+                        <option value="medium">Medium (20 pts)</option>
+                        <option value="hard">Hard (30 pts)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Daily Reminder</label>
+                    <input type="time" id="habit-reminder" class="form-input" value="09:00">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary modal-close">Cancel</button>
+                <button class="btn-primary" id="save-habit-btn">Save Habit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: About -->
+    <div id="about-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>About HabitFlow</h2>
+                <button class="btn-icon modal-close">✕</button>
+            </div>
+            <div class="modal-body about-content">
+                <div class="about-logo">
+                    <img src="icon.png" alt="HabitFlow" class="about-icon">
+                    <h1>HabitFlow</h1>
+                    <p class="about-version">Version 1.0.0</p>
+                </div>
+
+                <div class="about-section">
+                    <h3>Built by</h3>
+                    <p class="developer-name" id="developer-name">Imran Afzal</p>
+                    <p class="about-tagline">Transform your life, one habit at a time</p>
+                </div>
+
+                <div class="about-section">
+                    <h3>Your Stats</h3>
+                    <div class="about-stats">
+                        <div class="about-stat">
+                            <span class="about-stat-value" id="about-total-habits">0</span>
+                            <span class="about-stat-label">Total Habits</span>
+                        </div>
+                        <div class="about-stat">
+                            <span class="about-stat-value" id="about-days-active">0</span>
+                            <span class="about-stat-label">Days Active</span>
+                        </div>
+                        <div class="about-stat">
+                            <span class="about-stat-value" id="about-level">Bronze</span>
+                            <span class="about-stat-label">Level</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-section">
+                    <h3>Technology Stack</h3>
+                    <div class="tech-stack">
+                        <span class="tech-badge">HTML5</span>
+                        <span class="tech-badge">CSS3</span>
+                        <span class="tech-badge">JavaScript</span>
+                        <span class="tech-badge">PWA</span>
+                        <span class="tech-badge">IndexedDB</span>
+                        <span class="tech-badge">Service Worker</span>
+                        <span class="tech-badge">Chart.js</span>
+                    </div>
+                </div>
+
+                <div class="about-section">
+                    <h3>Features</h3>
+                    <ul class="feature-list">
+                        <li>✅ 100% Offline Support</li>
+                        <li>✅ Smart Notifications</li>
+                        <li>✅ 30+ Achievements</li>
+                        <li>✅ Advanced Analytics</li>
+                        <li>✅ 8 Beautiful Themes</li>
+                        <li>✅ Data Export/Import</li>
+                    </ul>
+                </div>
+
+                <button class="btn-primary btn-block" id="share-app-btn">
+                    Share HabitFlow 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+
+    <!-- Hidden file input for import -->
+    <input type="file" id="import-file-input" accept=".json" style="display: none;">
+
+    <script src="app.js"></script>
+</body>
+</html>
